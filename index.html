@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>VocabMaster — Quiz Anglais (PWA)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-once {
+      animation: spinSlow 0.65s ease-in-out;
+    }
+    /* Personnalisation discrète de la barre de défilement */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- EN-TÊTE FIXE -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Logo & Titre -->
+      <button id="homeBtn" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+          EN
+        </div>
+        <div>
+          <div class="font-bold text-base sm:text-lg leading-tight tracking-tight text-slate-900 dark:text-white">
+            VocabMaster
+          </div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">
+            Quiz • Synchronisation Google Sheets
+          </div>
+        </div>
+      </button>
+
+      <!-- Actions à droite -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="syncBtn" type="button" title="Synchroniser avec Google Sheets"
+          class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none">
+          <svg id="syncIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <button id="installAppBtn" type="button"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/20 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Installer l'appli</span>
+        </button>
+
+        <button id="browseCardsBtn" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
+          <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Fiches</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" title="Changer le thème"
+          class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none">
+          <!-- Lune (mode clair -> sombre) -->
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <!-- Soleil (mode sombre -> clair) -->
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- VUE 1 : TABLEAU DE BORD -->
+    <section id="dashboardView" class="space-y-6">
+      <!-- Carte principale de statut et compteurs -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900/60 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+              <span id="sheetStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="notionsCountLabel">Base Google Sheets • 0 notions chargées</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Tableau de bord de révision
+            </h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+              Les nouveaux cours ajoutés dans ton Google Sheet apparaissent automatiquement ici.
+            </p>
+          </div>
+
+          <!-- 3 Compteurs -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+            <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 rounded-2xl px-4 py-3 text-center min-w-[92px]">
+              <div id="statMastered" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">0</div>
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">Maîtrisés</div>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 rounded-2xl px-4 py-3 text-center min-w-[92px]">
+              <div id="statBestStreak" class="text-2xl font-extrabold text-amber-500">0</div>
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">Meilleure série</div>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 rounded-2xl px-4 py-3 text-center min-w-[92px]">
+              <div id="statToReview" class="text-2xl font-extrabold text-rose-500">0</div>
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">À revoir</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deux grandes cartes d'action -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Réviser mes erreurs -->
+        <button id="reviewErrorsBtn" type="button"
+          class="group text-left bg-rose-50/70 hover:bg-rose-50 dark:bg-rose-950/25 dark:hover:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/50 rounded-2xl p-5 flex items-center justify-between gap-4 transition-all shadow-sm">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-rose-200/80 dark:bg-rose-900/60 text-rose-600 dark:text-rose-300 flex items-center justify-center font-extrabold text-lg shrink-0">
+              !
+            </div>
+            <div>
+              <div class="font-bold text-base text-slate-800 dark:text-slate-100 group-hover:text-rose-700 dark:group-hover:text-rose-300 transition-colors">
+                Réviser mes erreurs
+              </div>
+              <div id="errorsSubtitle" class="text-xs sm:text-sm text-rose-600/80 dark:text-rose-400/80 mt-0.5">
+                Aucune erreur enregistrée pour le moment
+              </div>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-rose-400 group-hover:translate-x-1 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <!-- Grand Quiz Général -->
+        <button id="generalQuizBtn" type="button"
+          class="group text-left bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-2xl p-5 flex items-center justify-between gap-4 transition-all shadow-md shadow-indigo-500/20">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm text-white flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-base">Grand Quiz Général</div>
+              <div class="text-xs sm:text-sm text-indigo-100 mt-0.5">
+                Mélange toutes les étapes et parties
+              </div>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-white/80 group-hover:translate-x-1 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Liste des Étapes et Catégories -->
+      <div id="stagesContainer" class="space-y-4">
+        <!-- Généré dynamiquement par JS -->
+      </div>
+
+      <!-- Bandeau de synchronisation en bas -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-sm">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span id="syncBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+              Connecté
+            </span>
+            <span id="syncTitle" class="font-bold text-sm text-slate-800 dark:text-slate-100">
+              Synchronisation Google Sheets active
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Ta progression reste enregistrée sur chaque appareil en local. Tu peux aussi l'exporter ou la réinitialiser.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <button id="exportJsonBtn" type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+            Exporter JSON
+          </button>
+          <label class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer">
+            Importer JSON
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="resetProgressBtn" type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">
+            Réinitialiser
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 1.5 : PRÉPARATION DU QUIZ (CHOIX DU MODE & CATÉGORIE) -->
+    <section id="setupView" class="hidden max-w-2xl mx-auto space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <button id="backFromSetupBtn" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Retour au tableau de bord
+        </button>
+
+        <span id="setupAvailableCount" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-900/60">
+          0 notion disponible
+        </span>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            Préparation de session
+          </div>
+          <h2 id="setupTitle" class="text-2xl font-extrabold text-slate-900 dark:text-white">
+            Étape
+          </h2>
+          <p id="setupDescription" class="text-sm text-slate-500 dark:text-slate-400">
+            Choisis comment tu veux répondre avant de lancer le quiz.
+          </p>
+        </div>
+
+        <!-- Étape 1 : Choix de la façon de répondre -->
+        <div class="space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            1. Choisis ta façon de répondre
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" data-setup-mode="qcm"
+              class="setup-mode-card text-left p-4 rounded-2xl border-2 transition-all space-y-1">
+              <div class="font-bold text-sm text-slate-900 dark:text-white">QCM</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">4 choix rapides pour tester tes réflexes</div>
+            </button>
+
+            <button type="button" data-setup-mode="ecriture"
+              class="setup-mode-card text-left p-4 rounded-2xl border-2 transition-all space-y-1">
+              <div class="font-bold text-sm text-slate-900 dark:text-white">Écriture</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Tape l'expression exacte en anglais</div>
+            </button>
+
+            <button type="button" data-setup-mode="mix"
+              class="setup-mode-card text-left p-4 rounded-2xl border-2 transition-all space-y-1">
+              <div class="font-bold text-sm text-slate-900 dark:text-white">Mix (QCM + Écriture)</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Alterne QCM et saisie libre naturellement</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Étape 2 : Filtre optionnel par catégorie / sous-partie -->
+        <div id="setupCategoryBlock" class="space-y-2.5">
+          <label for="setupCategorySelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            2. Partie / Catégorie (optionnel)
+          </label>
+          <select id="setupCategorySelect"
+            class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </select>
+        </div>
+
+        <!-- Bouton de lancement -->
+        <div class="pt-2 flex items-center justify-end gap-3">
+          <button id="launchConfiguredQuizBtn" type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm font-extrabold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-md shadow-indigo-500/20 transition-all">
+            <span>Commencer le quiz</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 2 : MODE QUIZ INTERACTIF -->
+    <section id="quizView" class="hidden max-w-2xl mx-auto space-y-5">
+      <!-- Barre supérieure du quiz -->
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <button id="quitQuizBtn" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-900 border border-slate-200/80 dark:border-slate-800 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Retour
+        </button>
+
+        <!-- Sélecteur de mode : QCM / Écriture / Mix -->
+        <div id="quizModeSelector" role="group" aria-label="Mode de quiz"
+          class="inline-flex items-center p-1 rounded-xl bg-slate-200/75 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-xs font-bold">
+          <button type="button" data-mode="qcm"
+            class="quiz-mode-btn px-3 py-1.5 rounded-lg transition-all">
+            QCM
+          </button>
+          <button type="button" data-mode="ecriture"
+            class="quiz-mode-btn px-3 py-1.5 rounded-lg transition-all">
+            Écriture
+          </button>
+          <button type="button" data-mode="mix"
+            class="quiz-mode-btn px-3 py-1.5 rounded-lg transition-all">
+            Mix (QCM + Écriture)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+          <span id="quizProgressText" class="px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+            1 / 10
+          </span>
+          <span id="quizStreakBadge" class="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-900/50 text-amber-700 dark:text-amber-300">
+            Série : 0
+          </span>
+        </div>
+      </div>
+
+      <!-- Barre de progression -->
+      <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div id="quizProgressBar" class="h-full bg-gradient-to-r from-indigo-600 to-violet-600 transition-all duration-300" style="width: 10%"></div>
+      </div>
+
+      <!-- Carte de question -->
+      <div id="quizCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="quizMetaBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">
+              Étape 1 • Vocabulaire
+            </span>
+            <span id="quizQuestionTypeBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-50 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-800/60">
+              QCM
+            </span>
+          </div>
+          <span id="quizMasteryBadge" class="text-xs font-medium text-slate-400">
+            Nouvelle notion
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <div id="quizPromptLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Traduire ou corriger en anglais
+          </div>
+          <h2 id="quizQuestionText" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug">
+            Question...
+          </h2>
+        </div>
+
+        <!-- Indice progressif -->
+        <div id="quizHintBox" class="hidden px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-900/50 text-xs sm:text-sm text-amber-800 dark:text-amber-300 font-medium">
+        </div>
+
+        <!-- Conteneur QCM (4 options) -->
+        <div id="quizQcmContainer" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Généré dynamiquement pour chaque question QCM -->
+        </div>
+
+        <!-- Zone de saisie (mode Écriture) -->
+        <form id="quizForm" class="space-y-4">
+          <div id="quizTextInputWrapper">
+            <input id="quizAnswerInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+              placeholder="Tape ta réponse en anglais..."
+              class="w-full px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-base font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all" />
+          </div>
+
+          <div id="quizActionButtons" class="flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-2">
+              <button id="hintBtn" type="button"
+                class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                Indice
+              </button>
+              <button id="skipBtn" type="button"
+                class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                Je ne sais pas
+              </button>
+            </div>
+
+            <button id="submitAnswerBtn" type="submit"
+              class="px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/20 transition-all">
+              Valider
+            </button>
+          </div>
+        </form>
+
+        <!-- Zone de feedback après validation -->
+        <div id="quizFeedbackBox" class="hidden rounded-2xl p-5 border space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div id="feedbackStatusTitle" class="font-bold text-base flex items-center gap-2"></div>
+            <span id="feedbackBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg"></span>
+          </div>
+
+          <div class="space-y-1.5 text-sm">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Réponse attendue</span>
+              <span id="feedbackExpected" class="font-bold text-base text-slate-900 dark:text-white"></span>
+            </div>
+
+            <div id="feedbackExampleBlock" class="pt-2 hidden">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Exemple</span>
+              <p id="feedbackExample" class="italic text-slate-700 dark:text-slate-300"></p>
+            </div>
+
+            <div id="feedbackNotesBlock" class="pt-2 hidden">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Remarque / Variantes</span>
+              <p id="feedbackNotes" class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm"></p>
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button id="nextQuestionBtn" type="button"
+              class="px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-all">
+              Question suivante →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Écran de fin de quiz -->
+      <div id="quizSummaryCard" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-7 sm:p-8 text-center space-y-6 shadow-sm">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 mx-auto flex items-center justify-center text-3xl font-extrabold">
+          ✓
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Session terminée !</h2>
+          <p id="summarySubtitle" class="text-sm text-slate-500 dark:text-slate-400">Voici ton bilan sur cette série.</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+          <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3.5">
+            <div id="summaryScore" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">0/0</div>
+            <div class="text-xs text-slate-500 mt-0.5">Bonnes réponses</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3.5">
+            <div id="summaryAccuracy" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0%</div>
+            <div class="text-xs text-slate-500 mt-0.5">Précision</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3.5">
+            <div id="summaryStreak" class="text-2xl font-extrabold text-amber-500">0</div>
+            <div class="text-xs text-slate-500 mt-0.5">Meilleure série</div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-3 flex-wrap pt-2">
+          <button id="summaryBackBtn" type="button"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+            Tableau de bord
+          </button>
+          <button id="summaryRetryErrorsBtn" type="button"
+            class="hidden px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white transition-colors">
+            Revoir les erreurs de la session
+          </button>
+          <button id="summaryRestartBtn" type="button"
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
+            Recommencer
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 3 : EXPLORATEUR DE FICHES -->
+    <section id="cardsView" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button id="backFromCardsBtn" type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Retour
+          </button>
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Toutes les fiches</h2>
+            <p id="cardsFilteredCount" class="text-xs text-slate-500 dark:text-slate-400">0 fiches affichées</p>
+          </div>
+        </div>
+
+        <button id="toggleRevealAllBtn" type="button"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-900/60 hover:bg-indigo-100 transition-colors self-start sm:self-auto">
+          Masquer les réponses (Mode révision)
+        </button>
+      </div>
+
+      <!-- Barre de recherche et filtres -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 shadow-sm">
+        <input id="cardsSearchInput" type="search" placeholder="Rechercher un mot (FR ou EN)..."
+          class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+
+        <select id="cardsStageFilter"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="ALL">Toutes les étapes</option>
+        </select>
+
+        <select id="cardsCategoryFilter"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="ALL">Toutes les catégories</option>
+        </select>
+      </div>
+
+      <!-- Liste des fiches -->
+      <div id="cardsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Généré dynamiquement -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALE DE CONFIRMATION PERSONNALISÉE (sans confirm() natif) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-6 space-y-4 shadow-xl">
+      <h3 id="confirmModalTitle" class="font-bold text-lg text-slate-900 dark:text-white">Confirmation</h3>
+      <p id="confirmModalText" class="text-sm text-slate-600 dark:text-slate-400">Voulez-vous vraiment continuer ?</p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="confirmCancelBtn" type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+          Annuler
+        </button>
+        <button id="confirmAcceptBtn" type="button"
+          class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white">
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICATION -->
+  <div id="toastModal" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700/70 text-sm font-medium flex items-center gap-2.5">
+    <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastText">Notification</span>
+  </div>
+
+  <script>
+    /**
+     * CONFIGURATION GOOGLE SHEETS
+     * ID du classeur : Base de données Cours - VocabMaster
+     */
+    const SHEET_ID = '1RK71QuOyAUyMWMkJpyvLNmlEism2JTZsAQdh5FgvGOw';
+    const SHEET_NAME = 'Cours';
+    const GVIZ_JSON_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+    const GVIZ_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+    const STORAGE_KEYS = {
+      CARDS_CACHE: 'vocabmaster_cards_cache_v2',
+      PROGRESS: 'vocabmaster_progress_v2',
+      THEME: 'vocabmaster_theme_v2',
+      QUIZ_MODE: 'vocabmaster_quiz_mode_v2',
+    };
+
+    /**
+     * SOCLE DE FICHES INTÉGRÉ PAR DÉFAUT (Étapes 1 à 8)
+     * Garantit un fonctionnement immédiat même hors-ligne et complète la synchro Google Sheets.
+     */
+    const DEFAULT_CARDS = [
+      // ÉTAPE 1
+      { Matiere: 'Anglais', Etape: 'Étape 1', Categorie: 'Erreurs à éviter', Question: 'Je suis d\'accord avec... (éviter "I am agree with")', Reponse: 'I agree with', Exemple: 'I agree with your analysis of the situation.', Notes: 'Ne jamais utiliser "to be" devant "agree".' },
+      { Matiere: 'Anglais', Etape: 'Étape 1', Categorie: 'Erreurs à éviter', Question: 'À mon avis (éviter "According to me")', Reponse: 'in my opinion', Exemple: 'In my opinion, this reform is necessary.', Notes: 'Accepte aussi : to my mind / from my point of view. "According to" sert uniquement à citer quelqu\'un d\'autre.' },
+      { Matiere: 'Anglais', Etape: 'Étape 1', Categorie: 'Erreurs à éviter', Question: 'Cet article traite de / porte sur (éviter "speaks about")', Reponse: 'this article deals with', Exemple: 'This article deals with climate change.', Notes: 'Accepte aussi : this article is about / reports on / focuses on' },
+      { Matiere: 'Anglais', Etape: 'Étape 1', Categorie: 'Erreurs à éviter', Question: 'Une crise économique (faux-ami : "economical" = économe)', Reponse: 'an economic crisis', Exemple: 'The country is facing a severe economic crisis.', Notes: 'Economical = économe, économique à l\'usage (ex: an economical car).' },
+      { Matiere: 'Anglais', Etape: 'Étape 1', Categorie: 'Erreurs à éviter', Question: 'Un concurrent, la concurrence (éviter "concurrent / concurrence")', Reponse: 'a competitor, competition', Exemple: 'Our main competitor launched a new product.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 1', Categorie: 'Erreurs à éviter', Question: 'Prendre conscience de (éviter "to take conscience of")', Reponse: 'to become aware of', Exemple: 'People are becoming aware of environmental issues.', Notes: 'Accepte aussi : to realize / to grow aware of' },
+      { Matiere: 'Anglais', Etape: 'Étape 1', Categorie: 'Erreurs à éviter', Question: 'La mondialisation (éviter le barbarisme "mondialisation")', Reponse: 'globalisation', Exemple: 'Globalisation has transformed international trade.', Notes: 'Accepte aussi : globalization' },
+      { Matiere: 'Anglais', Etape: 'Étape 1', Categorie: 'Erreurs à éviter', Question: 'Les derniers sondages d\'opinion (éviter "last" qui signifie ultime)', Reponse: 'the latest opinion polls', Exemple: 'According to the latest opinion polls, the election will be close.', Notes: 'Latest = le plus récent ; last = le dernier d\'une série.' },
+      { Matiere: 'Anglais', Etape: 'Étape 1', Categorie: 'Erreurs à éviter', Question: 'Perdre du temps (éviter "to lose time")', Reponse: 'to waste time', Exemple: 'Stop wasting time and start revising!', Notes: '' },
+
+      // ÉTAPE 2
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Expliquer, justifier (verbe à particule)', Reponse: 'to account for', Exemple: 'Family breakdown certainly accounts for the increase of juvenile delinquency.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Être responsable de', Reponse: 'to be accountable for', Exemple: 'Mark Zuckerberg has been declared accountable for selling private data.', Notes: 'Accepte aussi : to be responsible for' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Tenir compte de / prendre en ligne de compte', Reponse: 'to take into account', Exemple: 'You must take all factors into account.', Notes: 'Accepte aussi : to take account of / to allow for' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'En aucun cas, sous aucun prétexte', Reponse: 'on no account', Exemple: 'On no account should you reveal your password.', Notes: 'Entraîne l\'inversion sujet-auxiliaire en début de phrase.' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'En raison de (avec "account")', Reponse: 'on account of', Exemple: 'He has been released from prison on account of his old age.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Admettre, reconnaître', Reponse: 'to acknowledge', Exemple: 'He has acknowledged his error.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Modifier, changer', Reponse: 'to alter', Exemple: 'He won\'t alter his attitude.', Notes: 'To alter for the better = s\'améliorer.' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Se monter à, équivaloir à', Reponse: 'to amount to', Exemple: 'This attitude amounts to an actual U-turn.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Poser sa candidature (à un poste)', Reponse: 'to apply for', Exemple: 'She decided to apply for the job.', Notes: 'An applicant = un candidat ; an application = une candidature.' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Se produire, se poser (un problème, une difficulté)', Reponse: 'to arise', Exemple: 'New difficulties have arisen.', Notes: 'Verbe irrégulier : arise, arose, arisen.' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Éveiller, susciter (la colère, la curiosité, l\'intérêt)', Reponse: 'to arouse', Exemple: 'The new start-ups are arousing public interest.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Évaluer', Reponse: 'to assess', Exemple: 'The casualties have not been assessed yet.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Assister à (une réunion, une conférence)', Reponse: 'to attend', Exemple: 'Most Western countries attended the COP 21.', Notes: 'Ne pas dire "assist at" !' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Avoir un effet inverse que prévu, se retourner contre', Reponse: 'to backfire', Exemple: 'His tactics could backfire on him.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Les répercussions (d\'une crise, d\'une guerre)', Reponse: 'the backlash', Exemple: 'The backlash of the crisis still wreaks havoc today.', Notes: 'Nom singulier indénombrable.' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Interdire', Reponse: 'to ban', Exemple: 'It is high time landmines were banned all over the world.', Notes: 'Après "it is high time", emploi obligatoire du prétérit modal.' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Garder à l\'esprit, tenir compte de (avec "mind")', Reponse: 'to bear in mind', Exemple: 'We must bear in mind that the situation is fragile.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 2', Categorie: 'Vocabulaire', Question: 'Rejeter la responsabilité sur, mettre sur le compte de', Reponse: 'to blame something on someone', Exemple: 'The fall of the Euro was blamed on the Greek crisis.', Notes: 'Accepte aussi : to put the blame on / to lay the blame on' },
+
+      // ÉTAPE 3
+      { Matiere: 'Anglais', Etape: 'Étape 3', Categorie: 'Erreurs à éviter', Question: 'Analyser (éviter "to make an analyse")', Reponse: 'to analyse', Exemple: 'We need to analyse the root causes of unemployment.', Notes: 'Accepte aussi : to analyze. Substantif : an analysis / plur. : analyses.' },
+      { Matiere: 'Anglais', Etape: 'Étape 3', Categorie: 'Erreurs à éviter', Question: 'Faire le contraire (éviter "to make the contrary")', Reponse: 'to do the opposite', Exemple: 'Instead of helping, he did the opposite.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 3', Categorie: 'Erreurs à éviter', Question: 'Avec le temps (éviter "with the time")', Reponse: 'over time', Exemple: 'Over time, mentalities have evolved.', Notes: 'Accepte aussi : with time' },
+      { Matiere: 'Anglais', Etape: 'Étape 3', Categorie: 'Erreurs à éviter', Question: 'Renoncer à (éviter "to renounce to")', Reponse: 'to give up', Exemple: 'They refused to give up their rights.', Notes: 'Accepte aussi : to renounce (sans préposition "to").' },
+      { Matiere: 'Anglais', Etape: 'Étape 3', Categorie: 'Erreurs à éviter', Question: 'Les pays occidentaux / orientaux (éviter "occidental / oriental")', Reponse: 'the western / the eastern countries', Exemple: 'The western countries imposed new sanctions.', Notes: 'Accepte aussi : western countries / eastern countries' },
+      { Matiere: 'Anglais', Etape: 'Étape 3', Categorie: 'Erreurs à éviter', Question: 'Réussir à faire quelque chose (éviter "to arrive to do")', Reponse: 'to manage to do', Exemple: 'She managed to convince the jury.', Notes: 'Accepte aussi : to succeed in doing' },
+      { Matiere: 'Anglais', Etape: 'Étape 3', Categorie: 'Erreurs à éviter', Question: 'Un problème préoccupant, inquiétant (éviter "concerning issue")', Reponse: 'a worrying issue', Exemple: 'Youth unemployment is a worrying issue.', Notes: 'Accepte aussi : an alarming issue' },
+      { Matiere: 'Anglais', Etape: 'Étape 3', Categorie: 'Erreurs à éviter', Question: 'Mettre l\'accent sur, souligner (éviter "to give importance")', Reponse: 'to emphasize', Exemple: 'The report emphasizes the need for reform.', Notes: 'Accepte aussi : to stress / to emphasise' },
+      { Matiere: 'Anglais', Etape: 'Étape 3', Categorie: 'Erreurs à éviter', Question: 'La politique étrangère française (majuscule à la nationalité !)', Reponse: 'French foreign policy', Exemple: 'French foreign policy focuses on European integration.', Notes: 'Le mot "politic" n\'existe pas dans ce sens ; toujours "policy" ou "politics".' },
+      { Matiere: 'Anglais', Etape: 'Étape 3', Categorie: 'Erreurs à éviter', Question: 'La crise actuelle (faux-ami : "actual" = vrai, réel)', Reponse: 'the current crisis', Exemple: 'The current crisis affects all sectors.', Notes: 'Accepte aussi : the present crisis. "Actual" signifie vrai, réel.' },
+      { Matiere: 'Anglais', Etape: 'Étape 3', Categorie: 'Erreurs à éviter', Question: 'Actuellement (faux-ami : "actually" = en fait, en réalité)', Reponse: 'currently', Exemple: 'The government is currently debating the bill.', Notes: 'Accepte aussi : presently' },
+      { Matiere: 'Anglais', Etape: 'Étape 3', Categorie: 'Erreurs à éviter', Question: 'Une expérience scientifique (faux-ami : "experience" = vécu)', Reponse: 'an experiment', Exemple: 'The scientists carried out an atomic experiment.', Notes: 'Experiment = expérience scientifique ; experience = expérience vécue.' },
+
+      // ÉTAPE 4
+      { Matiere: 'Anglais', Etape: 'Étape 4', Categorie: 'Vocabulaire', Question: 'L\'espérance de vie', Reponse: 'life expectancy', Exemple: 'Life expectancy has increased steadily over the past century.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 4', Categorie: 'Vocabulaire', Question: 'La disparition (d\'une espèce)', Reponse: 'the extinction', Exemple: 'Many species are threatened with complete extinction.', Notes: 'Accepte aussi : extinction' },
+      { Matiere: 'Anglais', Etape: 'Étape 4', Categorie: 'Préparation de l\'épreuve orale', Question: 'Estimer, penser (synonyme soutenu de "to think")', Reponse: 'to reckon', Exemple: 'Economists reckon that growth will slow down.', Notes: 'Accepte aussi : to deem / to consider / to suppose' },
+      { Matiere: 'Anglais', Etape: 'Étape 4', Categorie: 'Préparation de l\'épreuve orale', Question: 'Prétendre que, soutenir que', Reponse: 'to contend that', Exemple: 'Critics contend that the measure is unfair.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 4', Categorie: 'Préparation de l\'épreuve orale', Question: 'S\'en tenir aux faits', Reponse: 'to stick to the facts', Exemple: 'In a commentary, you must stick to the facts.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 4', Categorie: 'Préparation de l\'épreuve orale', Question: 'Prendre au pied de la lettre', Reponse: 'to take something at face value', Exemple: 'You should not take political promises at face value.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 4', Categorie: 'Préparation de l\'épreuve orale', Question: 'Avancer des arguments irréfutables en faveur / contre', Reponse: 'to make a compelling case for', Exemple: 'The author makes a compelling case for renewable energy.', Notes: 'Accepte aussi : to make a compelling case against' },
+
+      // ÉTAPE 5
+      { Matiere: 'Anglais', Etape: 'Étape 5', Categorie: 'Vocabulaire', Question: 'Prévoir (deux verbes)', Reponse: 'to forecast', Exemple: 'Scientists forecast a serious rise in world temperatures.', Notes: 'Accepte aussi : to foresee' },
+      { Matiere: 'Anglais', Etape: 'Étape 5', Categorie: 'Vocabulaire', Question: 'Un cadre, une structure (ex: cadre légal)', Reponse: 'a framework', Exemple: 'The research was conducted within a legal framework.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 5', Categorie: 'Vocabulaire', Question: 'Financer (ne pas confondre avec "to found" = fonder)', Reponse: 'to fund', Exemple: 'This humanitarian aid was funded by the EU.', Notes: 'To found = fonder, créer.' },
+      { Matiere: 'Anglais', Etape: 'Étape 5', Categorie: 'Vocabulaire', Question: 'Affronter un problème, s\'attaquer à un problème', Reponse: 'to come to grips with a problem', Exemple: 'The government must come to grips with inflation.', Notes: 'Accepte aussi : to tackle a problem' },
+      { Matiere: 'Anglais', Etape: 'Étape 5', Categorie: 'Vocabulaire', Question: 'Entraver, gêner', Reponse: 'to hamper', Exemple: 'The exams were seriously hampered by the strike.', Notes: 'Accepte aussi : to hinder' },
+      { Matiere: 'Anglais', Etape: 'Étape 5', Categorie: 'Vocabulaire', Question: 'Faire du tort, nuire', Reponse: 'to harm', Exemple: 'The recent rain has severely harmed the harvests.', Notes: 'Accepte aussi : to impair' },
+      { Matiere: 'Anglais', Etape: 'Étape 5', Categorie: 'Vocabulaire', Question: 'Un gros titre (de journal) / être à la Une', Reponse: 'a headline', Exemple: 'This scandal made the headlines.', Notes: 'To make the headlines = être à la Une.' },
+      { Matiere: 'Anglais', Etape: 'Étape 5', Categorie: 'Vocabulaire', Question: 'Se maintenir à flot (au sens figuré)', Reponse: 'to keep one\'s head above water', Exemple: 'Small businesses struggle to keep their head above water.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 5', Categorie: 'Préparation de l\'épreuve orale', Question: 'Adopter une position ferme', Reponse: 'to stand one\'s ground', Exemple: 'Despite pressure, the minister stood his ground.', Notes: '' },
+
+      // ÉTAPE 7
+      { Matiere: 'Anglais', Etape: 'Étape 7', Categorie: 'Vocabulaire', Question: 'Ne pas savoir que faire (expression avec "loose")', Reponse: 'to be at a loose end', Exemple: 'Since he retired, he has been at a loose end.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 7', Categorie: 'Vocabulaire', Question: 'Être perplexe', Reponse: 'to be at a loss', Exemple: 'They were at a loss to say what had happened.', Notes: 'To be at a loss for words = ne pas trouver ses mots.' },
+      { Matiere: 'Anglais', Etape: 'Étape 7', Categorie: 'Vocabulaire', Question: 'Le courant de pensée dominant', Reponse: 'the mainstream', Exemple: 'You cannot go against the mainstream on this issue.', Notes: '' },
+      { Matiere: 'Anglais', Etape: 'Étape 7', Categorie: 'Vocabulaire', Question: 'Vivre en marge de la société', Reponse: 'to live on the margins of society', Exemple: 'Marginalized groups live on the margins of society.', Notes: 'Accepte aussi : to live outside the mainstream of society' },
+
+      // ÉTAPE 8
+      { Matiere: 'Anglais', Etape: 'Étape 8', Categorie: 'Mots de liaison', Question: 'Néanmoins, toutefois (trois connecteurs)', Reponse: 'nevertheless', Exemple: 'The task is difficult; nevertheless, it is achievable.', Notes: 'Accepte aussi : nonetheless / however' },
+      { Matiere: 'Anglais', Etape: 'Étape 8', Categorie: 'Mots de liaison', Question: 'De plus, en outre', Reponse: 'moreover', Exemple: 'The plan is costly; moreover, it is ineffective.', Notes: 'Accepte aussi : furthermore / in addition' },
+      { Matiere: 'Anglais', Etape: 'Étape 8', Categorie: 'Mots de liaison', Question: 'Par conséquent, c\'est pourquoi', Reponse: 'therefore', Exemple: 'He lacked evidence; therefore, the case was dismissed.', Notes: 'Accepte aussi : consequently / as a result' },
+    ];
+
+    /**
+     * ÉTAT GLOBAL DE L'APPLICATION
+     */
+    const state = {
+      cards: [],
+      isSyncedWithSheet: false,
+      quizMode: 'mix', // 'qcm' | 'ecriture' | 'mix'
+      deferredInstallPrompt: null,
+      progress: {
+        mastered: {},     // { cardId: true }
+        errors: {},       // { cardId: count }
+        bestStreak: 0,
+      },
+      setup: {
+        title: '',
+        baseCards: [],
+        selectedCategory: 'ALL',
+        mode: 'mix',
+      },
+      quiz: {
+        active: false,
+        title: '',
+        mode: 'mix',
+        queue: [],
+        questionTypes: [], // 'qcm' | 'ecriture' par question
+        qcmOptionsMap: {}, // { cardId: [option1, option2, option3, option4] }
+        currentIndex: 0,
+        streak: 0,
+        sessionBestStreak: 0,
+        correctCount: 0,
+        sessionErrors: [],
+        hintLevel: 0,
+        answered: false,
+      },
+      cardsBrowser: {
+        hideAnswers: false,
+        revealedIds: {},
+      },
+    };
+
+    /**
+     * UTILITAIRES DE NORMALISATION & PARSING
+     */
+    function generateCardId(card) {
+      const base = `${card.Etape || ''}|${card.Categorie || ''}|${card.Question || ''}|${card.Reponse || ''}`;
+      let hash = 0;
+      for (let i = 0; i < base.length; i++) {
+        hash = ((hash << 5) - hash) + base.charCodeAt(i);
+        hash |= 0;
+      }
+      return 'c_' + Math.abs(hash).toString(36);
+    }
+
+    function normalizeText(str) {
+      return (str || '')
+        .toString()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[’‘`]/g, "'")
+        .replace(/[.,!?;:"()«»…]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toastModal');
+      const dot = document.getElementById('toastDot');
+      const text = document.getElementById('toastText');
+      text.textContent = message;
+      dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (
+        type === 'error' ? 'bg-rose-400' : type === 'warn' ? 'bg-amber-400' : 'bg-emerald-400'
+      );
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3400);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalText').textContent = message;
+      modal.classList.remove('hidden');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        document.getElementById('confirmAcceptBtn').onclick = null;
+        document.getElementById('confirmCancelBtn').onclick = null;
+      };
+
+      document.getElementById('confirmCancelBtn').onclick = cleanup;
+      document.getElementById('confirmAcceptBtn').onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    /**
+     * PARSEUR ROBUSTE POUR GOOGLE SHEETS (gviz/tq JSON + repli CSV)
+     */
+    function parseGvizJsonResponse(rawText) {
+      const startIdx = rawText.indexOf('{');
+      const endIdx = rawText.lastIndexOf('}');
+      if (startIdx === -1 || endIdx === -1) {
+        throw new Error('Réponse gviz invalide');
+      }
+      const parsed = JSON.parse(rawText.slice(startIdx, endIdx + 1));
+      if (!parsed.table || !Array.isArray(parsed.table.rows)) {
+        return [];
+      }
+
+      const cols = parsed.table.cols || [];
+      const rows = parsed.table.rows || [];
+
+      const getCellVal = (row, idx) => {
+        if (!row || !row.c || !row.c[idx]) return '';
+        const cell = row.c[idx];
+        return (cell.f !== undefined && cell.f !== null ? String(cell.f) : (cell.v !== undefined && cell.v !== null ? String(cell.v) : '')).trim();
+      };
+
+      let headerMap = {};
+      let startRow = 0;
+
+      const labelHeaders = cols.map(c => normalizeText(c.label || ''));
+      const hasColLabels = labelHeaders.includes('question') || labelHeaders.includes('reponse') || labelHeaders.includes('etape');
+
+      if (hasColLabels) {
+        cols.forEach((c, idx) => {
+          const key = normalizeText(c.label || '');
+          if (key) headerMap[key] = idx;
+        });
+        startRow = 0;
+      } else if (rows.length > 0) {
+        const firstRowValues = cols.map((_, idx) => normalizeText(getCellVal(rows[0], idx)));
+        const firstRowIsHeader = firstRowValues.includes('question') || firstRowValues.includes('reponse') || firstRowValues.includes('etape') || firstRowValues.includes('matiere');
+        if (firstRowIsHeader) {
+          firstRowValues.forEach((val, idx) => {
+            if (val) headerMap[val] = idx;
+          });
+          startRow = 1;
+        } else {
+          headerMap = {
+            matiere: 0,
+            etape: 1,
+            categorie: 2,
+            question: 3,
+            reponse: 4,
+            exemple: 5,
+            notes: 6,
+          };
+          startRow = 0;
+        }
+      }
+
+      const idxMatiere = headerMap['matiere'] ?? 0;
+      const idxEtape = headerMap['etape'] ?? 1;
+      const idxCategorie = headerMap['categorie'] ?? 2;
+      const idxQuestion = headerMap['question'] ?? 3;
+      const idxReponse = headerMap['reponse'] ?? 4;
+      const idxExemple = headerMap['exemple'] ?? 5;
+      const idxNotes = headerMap['notes'] ?? 6;
+
+      const extracted = [];
+      for (let r = startRow; r < rows.length; r++) {
+        const question = getCellVal(rows[r], idxQuestion);
+        const reponse = getCellVal(rows[r], idxReponse);
+        if (!question || !reponse) continue;
+
+        const card = {
+          Matiere: getCellVal(rows[r], idxMatiere) || 'Anglais',
+          Etape: getCellVal(rows[r], idxEtape) || 'Général',
+          Categorie: getCellVal(rows[r], idxCategorie) || 'Vocabulaire',
+          Question: question,
+          Reponse: reponse,
+          Exemple: getCellVal(rows[r], idxExemple),
+          Notes: getCellVal(rows[r], idxNotes),
+        };
+        card.id = generateCardId(card);
+        extracted.push(card);
+      }
+
+      return extracted;
+    }
+
+    function parseCsvFallback(csvText) {
+      const lines = [];
+      let current = '';
+      let inQuotes = false;
+      let row = [];
+
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        const next = csvText[i + 1];
+        if (ch === '"' && inQuotes && next === '"') {
+          current += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          row.push(current.trim());
+          current = '';
+        } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+          if (ch === '\r') i++;
+          row.push(current.trim());
+          if (row.some(cell => cell !== '')) lines.push(row);
+          row = [];
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      if (current.length > 0 || row.length > 0) {
+        row.push(current.trim());
+        if (row.some(cell => cell !== '')) lines.push(row);
+      }
+
+      if (lines.length < 2) return [];
+      const headers = lines[0].map(h => normalizeText(h));
+      const idxMatiere = headers.indexOf('matiere') !== -1 ? headers.indexOf('matiere') : 0;
+      const idxEtape = headers.indexOf('etape') !== -1 ? headers.indexOf('etape') : 1;
+      const idxCategorie = headers.indexOf('categorie') !== -1 ? headers.indexOf('categorie') : 2;
+      const idxQuestion = headers.indexOf('question') !== -1 ? headers.indexOf('question') : 3;
+      const idxReponse = headers.indexOf('reponse') !== -1 ? headers.indexOf('reponse') : 4;
+      const idxExemple = headers.indexOf('exemple') !== -1 ? headers.indexOf('exemple') : 5;
+      const idxNotes = headers.indexOf('notes') !== -1 ? headers.indexOf('notes') : 6;
+
+      const extracted = [];
+      for (let i = 1; i < lines.length; i++) {
+        const r = lines[i];
+        const question = (r[idxQuestion] || '').trim();
+        const reponse = (r[idxReponse] || '').trim();
+        if (!question || !reponse) continue;
+        const card = {
+          Matiere: (r[idxMatiere] || 'Anglais').trim(),
+          Etape: (r[idxEtape] || 'Général').trim(),
+          Categorie: (r[idxCategorie] || 'Vocabulaire').trim(),
+          Question: question,
+          Reponse: reponse,
+          Exemple: (r[idxExemple] || '').trim(),
+          Notes: (r[idxNotes] || '').trim(),
+        };
+        card.id = generateCardId(card);
+        extracted.push(card);
+      }
+      return extracted;
+    }
+
+    /**
+     * SYNCHRONISATION AVEC GOOGLE SHEETS
+     */
+    async function syncWithGoogleSheets(manualTrigger = false) {
+      const syncIcon = document.getElementById('syncIcon');
+      if (manualTrigger && syncIcon) {
+        syncIcon.classList.add('animate-spin-once');
+        setTimeout(() => syncIcon.classList.remove('animate-spin-once'), 700);
+      }
+
+      try {
+        const cacheBuster = `&_ts=${Date.now()}`;
+        const res = await fetch(GVIZ_JSON_URL + cacheBuster, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        let remoteCards = parseGvizJsonResponse(text);
+
+        if (!remoteCards.length) {
+          const csvRes = await fetch(GVIZ_CSV_URL + cacheBuster, { cache: 'no-store' });
+          if (csvRes.ok) {
+            const csvText = await csvRes.text();
+            remoteCards = parseCsvFallback(csvText);
+          }
+        }
+
+        if (remoteCards.length > 0) {
+          state.cards = remoteCards;
+          state.isSyncedWithSheet = true;
+          localStorage.setItem(STORAGE_KEYS.CARDS_CACHE, JSON.stringify(remoteCards));
+          updateSyncUI(true);
+          renderDashboard();
+          if (manualTrigger) {
+            showToast(`Synchronisé : ${remoteCards.length} notions chargées depuis Google Sheets`);
+          }
+          return;
+        }
+        throw new Error('Aucune ligne exploitable');
+      } catch (err) {
+        console.warn('Synchronisation Google Sheets indisponible, utilisation du cache/socle local :', err);
+        state.isSyncedWithSheet = false;
+        updateSyncUI(false);
+        if (manualTrigger) {
+          showToast('Impossible de joindre Google Sheets, base locale conservée', 'warn');
+        }
+      }
+    }
+
+    function updateSyncUI(isConnected) {
+      const dot = document.getElementById('sheetStatusDot');
+      const badge = document.getElementById('syncBadge');
+      const title = document.getElementById('syncTitle');
+
+      if (isConnected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        badge.textContent = 'Connecté';
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
+        title.textContent = 'Synchronisation Google Sheets active';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        badge.textContent = 'Hors-ligne';
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300';
+        title.textContent = 'Base locale en cache active';
+      }
+    }
+
+    /**
+     * PERSISTANCE DE LA PROGRESSION LOCALE
+     */
+    function loadInitialData() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+
+      const savedMode = localStorage.getItem(STORAGE_KEYS.QUIZ_MODE);
+      if (['qcm', 'ecriture', 'mix'].includes(savedMode)) {
+        state.quizMode = savedMode;
+      }
+
+      try {
+        const savedProgress = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || 'null');
+        if (savedProgress && typeof savedProgress === 'object') {
+          state.progress = {
+            mastered: savedProgress.mastered || {},
+            errors: savedProgress.errors || {},
+            bestStreak: Number(savedProgress.bestStreak) || 0,
+          };
+        }
+      } catch (e) {
+        console.warn('Progression locale réinitialisée', e);
+      }
+
+      try {
+        const cachedCards = JSON.parse(localStorage.getItem(STORAGE_KEYS.CARDS_CACHE) || 'null');
+        if (Array.isArray(cachedCards) && cachedCards.length > 0) {
+          state.cards = cachedCards.map(c => ({ ...c, id: c.id || generateCardId(c) }));
+          return;
+        }
+      } catch (e) {
+        console.warn('Cache fiches invalide', e);
+      }
+
+      state.cards = DEFAULT_CARDS.map(c => ({ ...c, id: generateCardId(c) }));
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(state.progress));
+    }
+
+    /**
+     * RENDU DU TABLEAU DE BORD
+     */
+    function extractStageOrder(stageName) {
+      const match = (stageName || '').match(/(\d+)/);
+      return match ? parseInt(match[1], 10) : 999;
+    }
+
+    function renderDashboard() {
+      const total = state.cards.length;
+      document.getElementById('notionsCountLabel').textContent =
+        `Base Google Sheets • ${total} notion${total > 1 ? 's' : ''} chargée${total > 1 ? 's' : ''}`;
+
+      const validIds = new Set(state.cards.map(c => c.id));
+      const masteredCount = Object.keys(state.progress.mastered).filter(id => validIds.has(id)).length;
+      const errorIds = Object.keys(state.progress.errors).filter(id => validIds.has(id) && state.progress.errors[id] > 0);
+
+      document.getElementById('statMastered').textContent = masteredCount;
+      document.getElementById('statBestStreak').textContent = state.progress.bestStreak;
+      document.getElementById('statToReview').textContent = errorIds.length;
+
+      const errorsSubtitle = document.getElementById('errorsSubtitle');
+      if (errorIds.length === 0) {
+        errorsSubtitle.textContent = 'Aucune erreur enregistrée pour le moment';
+      } else {
+        errorsSubtitle.textContent = `${errorIds.length} notion${errorIds.length > 1 ? 's' : ''} à retravailler en priorité`;
+      }
+
+      const stagesMap = new Map();
+      state.cards.forEach(card => {
+        const stage = card.Etape || 'Général';
+        const cat = card.Categorie || 'Vocabulaire';
+        if (!stagesMap.has(stage)) {
+          stagesMap.set(stage, { name: stage, cards: [], categories: new Map() });
+        }
+        const stageObj = stagesMap.get(stage);
+        stageObj.cards.push(card);
+        if (!stageObj.categories.has(cat)) {
+          stageObj.categories.set(cat, []);
+        }
+        stageObj.categories.get(cat).push(card);
+      });
+
+      const sortedStages = Array.from(stagesMap.values()).sort(
+        (a, b) => extractStageOrder(a.name) - extractStageOrder(b.name)
+      );
+
+      const container = document.getElementById('stagesContainer');
+      container.innerHTML = '';
+
+      sortedStages.forEach(stageObj => {
+        const masteredInStage = stageObj.cards.filter(c => state.progress.mastered[c.id]).length;
+        const pct = stageObj.cards.length ? Math.round((masteredInStage / stageObj.cards.length) * 100) : 0;
+
+        const stageCard = document.createElement('div');
+        stageCard.className = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm space-y-4';
+
+        const header = document.createElement('div');
+        header.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        header.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="font-extrabold text-lg text-slate-900 dark:text-white">${escapeHtml(stageObj.name)}</h2>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                ${stageObj.cards.length} notion${stageObj.cards.length > 1 ? 's' : ''}
+              </span>
+              <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                ${pct}% maîtrisé
+              </span>
+            </div>
+            <div class="w-44 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+          <button type="button"
+            class="start-stage-btn self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 transition-colors">
+            <span>Lancer toute l'étape</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        `;
+        header.querySelector('.start-stage-btn').addEventListener('click', () => {
+          openQuizSetup(stageObj.cards, `${stageObj.name} — Tout`);
+        });
+        stageCard.appendChild(header);
+
+        const catGrid = document.createElement('div');
+        catGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5';
+
+        stageObj.categories.forEach((catCards, catName) => {
+          const catMastered = catCards.filter(c => state.progress.mastered[c.id]).length;
+          const catBtn = document.createElement('button');
+          catBtn.type = 'button';
+          catBtn.className = 'group text-left p-3.5 rounded-xl bg-slate-50/80 hover:bg-indigo-50/70 dark:bg-slate-800/50 dark:hover:bg-indigo-950/40 border border-slate-200/70 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-800 transition-all flex items-center justify-between gap-3';
+          catBtn.innerHTML = `
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-slate-800 dark:text-slate-100 truncate group-hover:text-indigo-700 dark:group-hover:text-indigo-300">
+                ${escapeHtml(catName)}
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                ${catMastered}/${catCards.length} maîtrisé${catMastered > 1 ? 's' : ''}
+              </div>
+            </div>
+            <span class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 shrink-0 transition-colors">
+              ▶
+            </span>
+          `;
+          catBtn.addEventListener('click', () => {
+            openQuizSetup(catCards, `${stageObj.name} • ${catName}`, catName);
+          });
+          catGrid.appendChild(catBtn);
+        });
+
+        stageCard.appendChild(catGrid);
+        container.appendChild(stageCard);
+      });
+    }
+
+    /**
+     * MOTEUR DE QUIZ & CORRECTION TOLÉRANTE
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildAcceptedAnswers(card) {
+      const variants = new Set();
+
+      const addVariantWithArticleOptions = (raw) => {
+        const clean = normalizeText(raw);
+        if (!clean) return;
+        variants.add(clean);
+        const withoutPrefix = clean.replace(/^(to|a|an|the)\s+/, '').trim();
+        if (withoutPrefix && withoutPrefix.length > 1) {
+          variants.add(withoutPrefix);
+        }
+      };
+
+      (card.Reponse || '').split(/[\/;]/).forEach(part => addVariantWithArticleOptions(part));
+
+      if (card.Notes) {
+        const match = card.Notes.match(/accepte aussi\s*:\s*([^.]+)/i);
+        if (match && match[1]) {
+          match[1].split(/[\/;]/).forEach(part => addVariantWithArticleOptions(part));
+        }
+      }
+
+      return Array.from(variants);
+    }
+
+    function checkUserAnswer(userInput, card) {
+      const normalizedInput = normalizeText(userInput);
+      if (!normalizedInput) return false;
+      const acceptedList = buildAcceptedAnswers(card);
+      return acceptedList.includes(normalizedInput);
+    }
+
+    function switchView(viewName) {
+      document.getElementById('dashboardView').classList.toggle('hidden', viewName !== 'dashboard');
+      document.getElementById('setupView').classList.toggle('hidden', viewName !== 'setup');
+      document.getElementById('quizView').classList.toggle('hidden', viewName !== 'quiz');
+      document.getElementById('cardsView').classList.toggle('hidden', viewName !== 'cards');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openQuizSetup(cardsPool, title, defaultCategory = 'ALL') {
+      if (!cardsPool || cardsPool.length === 0) {
+        showToast('Aucune fiche disponible pour cette sélection.', 'warn');
+        return;
+      }
+
+      const categories = Array.from(new Set(cardsPool.map(c => c.Categorie || 'Vocabulaire'))).sort();
+      const initialCat = categories.includes(defaultCategory) ? defaultCategory : 'ALL';
+
+      state.setup = {
+        title,
+        baseCards: cardsPool,
+        selectedCategory: initialCat,
+        mode: state.quizMode || 'mix',
+      };
+
+      document.getElementById('setupTitle').textContent = title;
+      document.getElementById('setupDescription').textContent =
+        'Choisis ta façon de répondre puis clique sur « Commencer le quiz ».';
+
+      const catBlock = document.getElementById('setupCategoryBlock');
+      const catSelect = document.getElementById('setupCategorySelect');
+
+      if (categories.length > 1) {
+        catBlock.classList.remove('hidden');
+        catSelect.innerHTML =
+          `<option value="ALL">Toutes les parties (${cardsPool.length})</option>` +
+          categories.map(cat => {
+            const count = cardsPool.filter(c => (c.Categorie || 'Vocabulaire') === cat).length;
+            return `<option value="${escapeHtml(cat)}">${escapeHtml(cat)} (${count})</option>`;
+          }).join('');
+        catSelect.value = initialCat;
+      } else {
+        catBlock.classList.add('hidden');
+      }
+
+      syncSetupModeCardsUI();
+      updateSetupAvailableCount();
+      switchView('setup');
+    }
+
+    function syncSetupModeCardsUI() {
+      const selectedMode = state.setup.mode || state.quizMode || 'mix';
+      document.querySelectorAll('.setup-mode-card').forEach(btn => {
+        const isSelected = btn.dataset.setupMode === selectedMode;
+        btn.className = 'setup-mode-card text-left p-4 rounded-2xl border-2 transition-all space-y-1 ' + (
+          isSelected
+            ? 'border-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/50 shadow-xs'
+            : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-indigo-300 dark:hover:border-indigo-700'
+        );
+      });
+    }
+
+    function getConfiguredSetupCards() {
+      if (state.setup.selectedCategory === 'ALL') {
+        return state.setup.baseCards;
+      }
+      return state.setup.baseCards.filter(
+        c => (c.Categorie || 'Vocabulaire') === state.setup.selectedCategory
+      );
+    }
+
+    function updateSetupAvailableCount() {
+      const count = getConfiguredSetupCards().length;
+      document.getElementById('setupAvailableCount').textContent =
+        `${count} notion${count > 1 ? 's' : ''} disponible${count > 1 ? 's' : ''}`;
+    }
+
+    function startQuiz(cardsPool, title, explicitMode = null) {
+      if (!cardsPool || cardsPool.length === 0) {
+        showToast('Aucune fiche disponible pour cette sélection.', 'warn');
+        return;
+      }
+
+      if (explicitMode && ['qcm', 'ecriture', 'mix'].includes(explicitMode)) {
+        state.quizMode = explicitMode;
+        localStorage.setItem(STORAGE_KEYS.QUIZ_MODE, explicitMode);
+      }
+
+      const errors = cardsPool.filter(c => state.progress.errors[c.id] > 0);
+      const unmastered = cardsPool.filter(c => !state.progress.mastered[c.id] && !state.progress.errors[c.id]);
+      const mastered = cardsPool.filter(c => state.progress.mastered[c.id]);
+
+      const orderedPool = [
+        ...shuffleArray(errors),
+        ...shuffleArray(unmastered),
+        ...shuffleArray(mastered),
+      ].slice(0, 25);
+
+      const activeMode = state.quizMode || 'mix';
+      const questionTypes = buildQuestionTypesSequence(orderedPool.length, activeMode);
+      const qcmOptionsMap = {};
+      orderedPool.forEach((card, idx) => {
+        if (questionTypes[idx] === 'qcm') {
+          qcmOptionsMap[card.id] = generateFourQcmOptions(card, state.cards);
+        }
+      });
+
+      state.quiz = {
+        active: true,
+        title,
+        mode: activeMode,
+        queue: orderedPool,
+        questionTypes,
+        qcmOptionsMap,
+        currentIndex: 0,
+        streak: 0,
+        sessionBestStreak: 0,
+        correctCount: 0,
+        sessionErrors: [],
+        hintLevel: 0,
+        answered: false,
+      };
+
+      syncQuizModeSelectorUI();
+      document.getElementById('quizCard').classList.remove('hidden');
+      document.getElementById('quizSummaryCard').classList.add('hidden');
+      switchView('quiz');
+      renderQuizQuestion();
+    }
+
+    function buildQuestionTypesSequence(count, mode) {
+      if (mode === 'qcm') return Array.from({ length: count }, () => 'qcm');
+      if (mode === 'ecriture') return Array.from({ length: count }, () => 'ecriture');
+      const seq = [];
+      let nextType = Math.random() < 0.5 ? 'qcm' : 'ecriture';
+      for (let i = 0; i < count; i++) {
+        seq.push(nextType);
+        nextType = nextType === 'qcm' ? 'ecriture' : 'qcm';
+      }
+      return seq;
+    }
+
+    function generateFourQcmOptions(targetCard, allCards) {
+      const targetAnswer = (targetCard.Reponse || '').trim();
+      const normalizedTarget = normalizeText(targetAnswer);
+
+      const sameCategory = shuffleArray(
+        allCards.filter(c => c.id !== targetCard.id && c.Categorie === targetCard.Categorie)
+      );
+      const otherCards = shuffleArray(
+        allCards.filter(c => c.id !== targetCard.id && c.Categorie !== targetCard.Categorie)
+      );
+
+      const candidates = [...sameCategory, ...otherCards];
+      const distractors = [];
+      const seenNormalized = new Set([normalizedTarget]);
+
+      for (const c of candidates) {
+        const candidateAns = (c.Reponse || '').trim();
+        const norm = normalizeText(candidateAns);
+        if (!candidateAns || !norm || seenNormalized.has(norm)) continue;
+        seenNormalized.add(norm);
+        distractors.push(candidateAns);
+        if (distractors.length >= 3) break;
+      }
+
+      const fallbackPool = ['however', 'nevertheless', 'in my opinion', 'to deal with'];
+      for (const fb of fallbackPool) {
+        if (distractors.length >= 3) break;
+        const normFb = normalizeText(fb);
+        if (!seenNormalized.has(normFb)) {
+          seenNormalized.add(normFb);
+          distractors.push(fb);
+        }
+      }
+
+      return shuffleArray([targetAnswer, ...distractors.slice(0, 3)]);
+    }
+
+    function syncQuizModeSelectorUI() {
+      const currentMode = state.quiz.active ? state.quiz.mode : state.quizMode;
+      document.querySelectorAll('.quiz-mode-btn').forEach(btn => {
+        const isActive = btn.dataset.mode === currentMode;
+        btn.className = 'quiz-mode-btn px-3 py-1.5 rounded-lg transition-all ' + (
+          isActive
+            ? 'bg-indigo-600 text-white shadow-xs'
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+        );
+      });
+    }
+
+    function setQuizMode(newMode) {
+      if (!['qcm', 'ecriture', 'mix'].includes(newMode)) return;
+      state.quizMode = newMode;
+      localStorage.setItem(STORAGE_KEYS.QUIZ_MODE, newMode);
+
+      if (state.quiz.active) {
+        const q = state.quiz;
+        q.mode = newMode;
+        const remainingCount = q.queue.length - q.currentIndex;
+        const newTailTypes = buildQuestionTypesSequence(remainingCount, newMode);
+        for (let i = 0; i < remainingCount; i++) {
+          const idx = q.currentIndex + i;
+          q.questionTypes[idx] = newTailTypes[i];
+          const c = q.queue[idx];
+          if (q.questionTypes[idx] === 'qcm' && !q.qcmOptionsMap[c.id]) {
+            q.qcmOptionsMap[c.id] = generateFourQcmOptions(c, state.cards);
+          }
+        }
+        syncQuizModeSelectorUI();
+        if (!q.answered) {
+          renderQuizQuestion();
+        }
+      } else {
+        syncQuizModeSelectorUI();
+      }
+    }
+
+    function renderQuizQuestion() {
+      const q = state.quiz;
+      const card = q.queue[q.currentIndex];
+      if (!card) return;
+
+      const qType = q.questionTypes[q.currentIndex] || (q.mode === 'ecriture' ? 'ecriture' : 'qcm');
+      q.answered = false;
+      q.hintLevel = 0;
+
+      const total = q.queue.length;
+      const currentNum = q.currentIndex + 1;
+      document.getElementById('quizProgressText').textContent = `${currentNum} / ${total}`;
+      document.getElementById('quizStreakBadge').textContent = `Série : ${q.streak}`;
+      document.getElementById('quizProgressBar').style.width = `${Math.round((currentNum / total) * 100)}%`;
+
+      document.getElementById('quizMetaBadge').textContent = `${card.Etape} • ${card.Categorie}`;
+      const typeBadge = document.getElementById('quizQuestionTypeBadge');
+      typeBadge.textContent = qType === 'qcm' ? 'QCM • 4 choix' : 'Écriture libre';
+
+      const masteryEl = document.getElementById('quizMasteryBadge');
+      if (state.progress.mastered[card.id]) {
+        masteryEl.textContent = '✓ Déjà maîtrisée';
+        masteryEl.className = 'text-xs font-semibold text-emerald-600 dark:text-emerald-400';
+      } else if (state.progress.errors[card.id]) {
+        masteryEl.textContent = 'À revoir';
+        masteryEl.className = 'text-xs font-semibold text-rose-500';
+      } else {
+        masteryEl.textContent = 'Nouvelle notion';
+        masteryEl.className = 'text-xs font-medium text-slate-400';
+      }
+
+      document.getElementById('quizPromptLabel').textContent =
+        qType === 'qcm' ? 'Choisis la bonne traduction ou formulation' : 'Traduire ou corriger en anglais';
+      document.getElementById('quizQuestionText').textContent = card.Question;
+      document.getElementById('quizHintBox').classList.add('hidden');
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+      document.getElementById('quizActionButtons').classList.remove('hidden');
+
+      const qcmContainer = document.getElementById('quizQcmContainer');
+      const textWrapper = document.getElementById('quizTextInputWrapper');
+      const submitBtn = document.getElementById('submitAnswerBtn');
+      const input = document.getElementById('quizAnswerInput');
+
+      if (qType === 'qcm') {
+        qcmContainer.classList.remove('hidden');
+        textWrapper.classList.add('hidden');
+        submitBtn.classList.add('hidden');
+
+        if (!q.qcmOptionsMap[card.id]) {
+          q.qcmOptionsMap[card.id] = generateFourQcmOptions(card, state.cards);
+        }
+        const options = q.qcmOptionsMap[card.id];
+        const letters = ['A', 'B', 'C', 'D'];
+        qcmContainer.innerHTML = '';
+
+        options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.optionValue = optText;
+          btn.className = 'qcm-option-btn w-full text-left p-4 rounded-xl bg-slate-50 hover:bg-indigo-50/80 dark:bg-slate-800/80 dark:hover:bg-indigo-950/50 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-600 transition-all flex items-center gap-3';
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+              ${letters[idx] || (idx + 1)}
+            </span>
+            <span class="font-semibold text-sm text-slate-800 dark:text-slate-100 leading-snug">
+              ${escapeHtml(optText)}
+            </span>
+          `;
+          btn.addEventListener('click', () => handleQcmChoice(optText, btn));
+          qcmContainer.appendChild(btn);
+        });
+      } else {
+        qcmContainer.classList.add('hidden');
+        textWrapper.classList.remove('hidden');
+        submitBtn.classList.remove('hidden');
+
+        input.value = '';
+        input.disabled = false;
+        input.className = 'w-full px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-base font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all';
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function handleQcmChoice(chosenOption, clickedBtn) {
+      const q = state.quiz;
+      if (q.answered) return;
+
+      const card = q.queue[q.currentIndex];
+      q.answered = true;
+      document.getElementById('quizActionButtons').classList.add('hidden');
+
+      const isCorrect = checkUserAnswer(chosenOption, card);
+
+      document.querySelectorAll('.qcm-option-btn').forEach(btn => {
+        btn.disabled = true;
+        const optVal = btn.dataset.optionValue;
+        const isRightOption = checkUserAnswer(optVal, card);
+        if (isRightOption) {
+          btn.className = 'qcm-option-btn w-full text-left p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-500 transition-all flex items-center gap-3';
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.className = 'qcm-option-btn w-full text-left p-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-500 transition-all flex items-center gap-3';
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      finalizeQuestionOutcome(card, isCorrect, false);
+    }
+
+    function revealHint() {
+      const card = state.quiz.queue[state.quiz.currentIndex];
+      if (!card || state.quiz.answered) return;
+      state.quiz.hintLevel++;
+      const target = card.Reponse.trim();
+      const hintBox = document.getElementById('quizHintBox');
+      hintBox.classList.remove('hidden');
+
+      if (state.quiz.hintLevel === 1) {
+        const masked = target
+          .split(' ')
+          .map(word => word.length <= 2 ? word : word[0] + '•'.repeat(word.length - 1))
+          .join(' ');
+        hintBox.textContent = `Indice : ${masked} (${target.length} caractères)`;
+      } else {
+        const half = Math.ceil(target.length / 2);
+        hintBox.textContent = `Indice renforcé : ${target.slice(0, half)}${'•'.repeat(target.length - half)}`;
+      }
+      if (!document.getElementById('quizTextInputWrapper').classList.contains('hidden')) {
+        document.getElementById('quizAnswerInput').focus();
+      }
+    }
+
+    function finalizeQuestionOutcome(card, isCorrect, isSkipped) {
+      const q = state.quiz;
+      const feedbackBox = document.getElementById('quizFeedbackBox');
+      const statusTitle = document.getElementById('feedbackStatusTitle');
+      const badge = document.getElementById('feedbackBadge');
+      const input = document.getElementById('quizAnswerInput');
+
+      if (isCorrect) {
+        q.correctCount++;
+        q.streak++;
+        if (q.streak > q.sessionBestStreak) q.sessionBestStreak = q.streak;
+        if (q.streak > state.progress.bestStreak) state.progress.bestStreak = q.streak;
+
+        state.progress.mastered[card.id] = true;
+        delete state.progress.errors[card.id];
+
+        input.classList.add('border-emerald-500', 'bg-emerald-50/40', 'dark:bg-emerald-950/30');
+        feedbackBox.className = 'rounded-2xl p-5 border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/30 space-y-3';
+        statusTitle.className = 'font-bold text-base text-emerald-700 dark:text-emerald-300';
+        statusTitle.textContent = '✓ Bonne réponse !';
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-200/70 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200';
+        badge.textContent = `Série : ${q.streak}`;
+      } else {
+        q.streak = 0;
+        q.sessionErrors.push(card);
+        state.progress.errors[card.id] = (state.progress.errors[card.id] || 0) + 1;
+        delete state.progress.mastered[card.id];
+
+        input.classList.add('border-rose-500', 'bg-rose-50/40', 'dark:bg-rose-950/30');
+        feedbackBox.className = 'rounded-2xl p-5 border border-rose-200 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/30 space-y-3';
+        statusTitle.className = 'font-bold text-base text-rose-700 dark:text-rose-300';
+        statusTitle.textContent = isSkipped ? 'Réponse révélée' : '✗ Pas tout à fait';
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-200/70 dark:bg-rose-900 text-rose-800 dark:text-rose-200';
+        badge.textContent = 'À revoir';
+      }
+
+      document.getElementById('quizStreakBadge').textContent = `Série : ${q.streak}`;
+      document.getElementById('feedbackExpected').textContent = card.Reponse;
+
+      const exBlock = document.getElementById('feedbackExampleBlock');
+      if (card.Exemple) {
+        exBlock.classList.remove('hidden');
+        document.getElementById('feedbackExample').textContent = card.Exemple;
+      } else {
+        exBlock.classList.add('hidden');
+      }
+
+      const notesBlock = document.getElementById('feedbackNotesBlock');
+      if (card.Notes) {
+        notesBlock.classList.remove('hidden');
+        document.getElementById('feedbackNotes').textContent = card.Notes;
+      } else {
+        notesBlock.classList.add('hidden');
+      }
+
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      nextBtn.textContent = q.currentIndex + 1 >= q.queue.length ? 'Voir le bilan →' : 'Question suivante →';
+      feedbackBox.classList.remove('hidden');
+      nextBtn.focus();
+
+      saveProgress();
+    }
+
+    function handleQuizSubmission(isSkipped = false) {
+      const q = state.quiz;
+      if (q.answered) {
+        goToNextQuestion();
+        return;
+      }
+
+      const card = q.queue[q.currentIndex];
+      const qType = q.questionTypes[q.currentIndex] || 'ecriture';
+
+      if (qType === 'qcm' && isSkipped) {
+        q.answered = true;
+        document.getElementById('quizActionButtons').classList.add('hidden');
+        document.querySelectorAll('.qcm-option-btn').forEach(btn => {
+          btn.disabled = true;
+          if (checkUserAnswer(btn.dataset.optionValue, card)) {
+            btn.className = 'qcm-option-btn w-full text-left p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-500 transition-all flex items-center gap-3';
+          } else {
+            btn.classList.add('opacity-60');
+          }
+        });
+        finalizeQuestionOutcome(card, false, true);
+        return;
+      }
+
+      const input = document.getElementById('quizAnswerInput');
+      const userVal = input.value.trim();
+
+      if (!isSkipped && !userVal) {
+        input.focus();
+        return;
+      }
+
+      q.answered = true;
+      input.disabled = true;
+      document.getElementById('quizActionButtons').classList.add('hidden');
+
+      const isCorrect = !isSkipped && checkUserAnswer(userVal, card);
+      finalizeQuestionOutcome(card, isCorrect, isSkipped);
+    }
+
+    function goToNextQuestion() {
+      const q = state.quiz;
+      if (q.currentIndex + 1 < q.queue.length) {
+        q.currentIndex++;
+        renderQuizQuestion();
+      } else {
+        showQuizSummary();
+      }
+    }
+
+    function showQuizSummary() {
+      const q = state.quiz;
+      document.getElementById('quizCard').classList.add('hidden');
+      document.getElementById('quizSummaryCard').classList.remove('hidden');
+
+      const total = q.queue.length;
+      const accuracy = total ? Math.round((q.correctCount / total) * 100) : 0;
+
+      document.getElementById('summarySubtitle').textContent = q.title;
+      document.getElementById('summaryScore').textContent = `${q.correctCount}/${total}`;
+      document.getElementById('summaryAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('summaryStreak').textContent = q.sessionBestStreak;
+
+      const retryErrorsBtn = document.getElementById('summaryRetryErrorsBtn');
+      if (q.sessionErrors.length > 0) {
+        retryErrorsBtn.classList.remove('hidden');
+        retryErrorsBtn.onclick = () => startQuiz(q.sessionErrors, 'Correction des erreurs de la session');
+      } else {
+        retryErrorsBtn.classList.add('hidden');
+      }
+
+      document.getElementById('summaryRestartBtn').onclick = () => startQuiz(q.queue, q.title);
+      renderDashboard();
+    }
+
+    /**
+     * EXPLORATEUR DE FICHES
+     */
+    function openCardsBrowser() {
+      populateCardsFilters();
+      switchView('cards');
+      renderCardsList();
+    }
+
+    function populateCardsFilters() {
+      const stageSelect = document.getElementById('cardsStageFilter');
+      const catSelect = document.getElementById('cardsCategoryFilter');
+
+      const stages = Array.from(new Set(state.cards.map(c => c.Etape))).sort(
+        (a, b) => extractStageOrder(a) - extractStageOrder(b)
+      );
+      const cats = Array.from(new Set(state.cards.map(c => c.Categorie))).sort();
+
+      stageSelect.innerHTML = '<option value="ALL">Toutes les étapes</option>' +
+        stages.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+      catSelect.innerHTML = '<option value="ALL">Toutes les catégories</option>' +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    }
+
+    function renderCardsList() {
+      const query = normalizeText(document.getElementById('cardsSearchInput').value);
+      const stageFilter = document.getElementById('cardsStageFilter').value;
+      const catFilter = document.getElementById('cardsCategoryFilter').value;
+
+      const filtered = state.cards.filter(card => {
+        if (stageFilter !== 'ALL' && card.Etape !== stageFilter) return false;
+        if (catFilter !== 'ALL' && card.Categorie !== catFilter) return false;
+        if (query) {
+          const hay = normalizeText(`${card.Question} ${card.Reponse} ${card.Exemple} ${card.Notes}`);
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('cardsFilteredCount').textContent =
+        `${filtered.length} fiche${filtered.length > 1 ? 's' : ''} affichée${filtered.length > 1 ? 's' : ''}`;
+
+      const container = document.getElementById('cardsListContainer');
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500">
+            Aucune fiche ne correspond à ta recherche.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(card => {
+        const isHidden = state.cardsBrowser.hideAnswers && !state.cardsBrowser.revealedIds[card.id];
+        const isMastered = !!state.progress.mastered[card.id];
+
+        const el = document.createElement('div');
+        el.className = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3';
+        el.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                ${escapeHtml(card.Etape)} • ${escapeHtml(card.Categorie)}
+              </span>
+              ${isMastered ? '<span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">✓ Maîtrisé</span>' : ''}
+            </div>
+            <div class="font-semibold text-sm text-slate-800 dark:text-slate-100">
+              ${escapeHtml(card.Question)}
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80">
+            ${isHidden
+              ? `<button type="button" class="reveal-card-btn w-full py-2 px-3 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 transition-colors">
+                   Cliquer pour révéler la traduction
+                 </button>`
+              : `<div class="space-y-1">
+                   <div class="font-bold text-sm text-indigo-600 dark:text-indigo-400">${escapeHtml(card.Reponse)}</div>
+                   ${card.Exemple ? `<div class="text-xs italic text-slate-600 dark:text-slate-400">${escapeHtml(card.Exemple)}</div>` : ''}
+                   ${card.Notes ? `<div class="text-[11px] text-slate-500 dark:text-slate-500">${escapeHtml(card.Notes)}</div>` : ''}
+                 </div>`
+            }
+          </div>
+        `;
+
+        const revealBtn = el.querySelector('.reveal-card-btn');
+        if (revealBtn) {
+          revealBtn.addEventListener('click', () => {
+            state.cardsBrowser.revealedIds[card.id] = true;
+            renderCardsList();
+          });
+        }
+
+        container.appendChild(el);
+      });
+    }
+
+    function escapeHtml(str) {
+      return (str || '')
+        .toString()
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * EXPORT / IMPORT / RÉINITIALISATION
+     */
+    function exportProgressJson() {
+      const payload = {
+        app: 'VocabMaster',
+        exportedAt: new Date().toISOString(),
+        progress: state.progress,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vocabmaster-progression-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Progression exportée en JSON');
+    }
+
+    function importProgressJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          const imported = data.progress || data;
+          if (!imported || typeof imported !== 'object') throw new Error('Format invalide');
+          state.progress = {
+            mastered: imported.mastered || {},
+            errors: imported.errors || {},
+            bestStreak: Number(imported.bestStreak) || 0,
+          };
+          saveProgress();
+          renderDashboard();
+          showToast('Progression importée avec succès');
+        } catch (err) {
+          showToast('Fichier JSON invalide', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * INITIALISATION & ÉCOUTEURS D'ÉVÉNEMENTS
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadInitialData();
+      updateSyncUI(false);
+      syncQuizModeSelectorUI();
+      renderDashboard();
+      syncWithGoogleSheets(false);
+
+      document.querySelectorAll('.quiz-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => setQuizMode(btn.dataset.mode));
+      });
+
+      document.getElementById('backFromSetupBtn').addEventListener('click', () => {
+        renderDashboard();
+        switchView('dashboard');
+      });
+
+      document.querySelectorAll('.setup-mode-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.setupMode;
+          state.setup.mode = mode;
+          state.quizMode = mode;
+          localStorage.setItem(STORAGE_KEYS.QUIZ_MODE, mode);
+          syncSetupModeCardsUI();
+          syncQuizModeSelectorUI();
+        });
+      });
+
+      document.getElementById('setupCategorySelect').addEventListener('change', (e) => {
+        state.setup.selectedCategory = e.target.value;
+        updateSetupAvailableCount();
+      });
+
+      document.getElementById('launchConfiguredQuizBtn').addEventListener('click', () => {
+        const chosenCards = getConfiguredSetupCards();
+        const catLabel = state.setup.selectedCategory !== 'ALL'
+          ? `${state.setup.title} • ${state.setup.selectedCategory}`
+          : state.setup.title;
+        startQuiz(chosenCards, catLabel, state.setup.mode);
+      });
+
+      document.getElementById('homeBtn').addEventListener('click', () => {
+        renderDashboard();
+        switchView('dashboard');
+      });
+
+      document.getElementById('syncBtn').addEventListener('click', () => syncWithGoogleSheets(true));
+      document.getElementById('browseCardsBtn').addEventListener('click', openCardsBrowser);
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      });
+
+      document.getElementById('generalQuizBtn').addEventListener('click', () => {
+        openQuizSetup(state.cards, 'Grand Quiz Général — Toutes les étapes');
+      });
+
+      document.getElementById('reviewErrorsBtn').addEventListener('click', () => {
+        const errorCards = state.cards.filter(c => state.progress.errors[c.id] > 0);
+        if (errorCards.length === 0) {
+          showToast('Aucune erreur enregistrée pour le moment !', 'success');
+          return;
+        }
+        openQuizSetup(errorCards, 'Révision ciblée de mes erreurs');
+      });
+
+      document.getElementById('quitQuizBtn').addEventListener('click', () => {
+        renderDashboard();
+        switchView('dashboard');
+      });
+
+      document.getElementById('quizForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleQuizSubmission(false);
+      });
+
+      document.getElementById('hintBtn').addEventListener('click', revealHint);
+      document.getElementById('skipBtn').addEventListener('click', () => handleQuizSubmission(true));
+      document.getElementById('nextQuestionBtn').addEventListener('click', goToNextQuestion);
+
+      document.getElementById('summaryBackBtn').addEventListener('click', () => {
+        renderDashboard();
+        switchView('dashboard');
+      });
+
+      document.getElementById('backFromCardsBtn').addEventListener('click', () => {
+        renderDashboard();
+        switchView('dashboard');
+      });
+
+      document.getElementById('cardsSearchInput').addEventListener('input', renderCardsList);
+      document.getElementById('cardsStageFilter').addEventListener('change', renderCardsList);
+      document.getElementById('cardsCategoryFilter').addEventListener('change', renderCardsList);
+
+      document.getElementById('toggleRevealAllBtn').addEventListener('click', (e) => {
+        state.cardsBrowser.hideAnswers = !state.cardsBrowser.hideAnswers;
+        state.cardsBrowser.revealedIds = {};
+        e.target.textContent = state.cardsBrowser.hideAnswers
+          ? 'Afficher toutes les réponses'
+          : 'Masquer les réponses (Mode révision)';
+        renderCardsList();
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', exportProgressJson);
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        importProgressJson(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        openConfirmModal(
+          'Réinitialiser la progression ?',
+          'Tous tes compteurs (Maîtrisés, Meilleure série, À revoir) seront remis à zéro sur cet appareil.',
+          () => {
+            state.progress = { mastered: {}, errors: {}, bestStreak: 0 };
+            saveProgress();
+            renderDashboard();
+            showToast('Progression réinitialisée');
+          }
+        );
+      });
+    });
+  </script>
+</body>
+</html>
