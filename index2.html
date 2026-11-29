@@ -1119,7 +1119,7 @@ function syncSetupCountUI() {
         `${count} notion${count > 1 ? 's' : ''} disponible${count > 1 ? 's' : ''}`;
     }
 
-    function startQuiz(cardsPool, title, explicitMode = null) {
+    function startQuiz(cardsPool, title, explicitMode = null, requestedCount = null) {
       if (!cardsPool || cardsPool.length === 0) {
         showToast('Aucune fiche disponible pour cette sélection.', 'warn');
         return;
@@ -1133,12 +1133,13 @@ function syncSetupCountUI() {
       const errors = cardsPool.filter(c => state.progress.errors[c.id] > 0);
       const unmastered = cardsPool.filter(c => !state.progress.mastered[c.id] && !state.progress.errors[c.id]);
       const mastered = cardsPool.filter(c => state.progress.mastered[c.id]);
-
+const rawLimit = requestedCount ?? (state.setup && state.setup.questionCount) ?? 25;
+      const limit = rawLimit === 'ALL' ? cardsPool.length : Math.min(Number(rawLimit) || 25, cardsPool.length);
       const orderedPool = [
         ...shuffleArray(errors),
         ...shuffleArray(unmastered),
         ...shuffleArray(mastered),
-      ].slice(0, 25);
+      ].slice(0, limit);
 
       const activeMode = state.quizMode || 'mix';
       const questionTypes = buildQuestionTypesSequence(orderedPool.length, activeMode);
@@ -1700,7 +1701,7 @@ function syncSetupCountUI() {
           syncSetupModeCardsUI();
           syncQuizModeSelectorUI();
         });
-      });
+    
 
       document.getElementById('setupCategorySelect').addEventListener('change', (e) => {
         state.setup.selectedCategory = e.target.value;
