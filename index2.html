@@ -999,9 +999,14 @@
     }
 
     function checkUserAnswer(userInput, card) {
-      const normalizedInput = normalizeText(userInput);
-      if (!normalizedInput) return false;
-      return buildAcceptedAnswers(card).includes(normalizedInput);
+  const normalizedInput = normalizeText(userInput);
+  if (!normalizedInput) return false;
+
+  const accepted = buildAcceptedAnswers(card);
+  const fullTarget = normalizeText(card && card.Reponse ? card.Reponse : '');
+
+  return accepted.includes(normalizedInput) || (fullTarget && normalizedInput === fullTarget);
+}
     }
 
     function switchView(viewName) {
