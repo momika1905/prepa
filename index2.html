@@ -274,7 +274,8 @@
             class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </select>
         </div>
-<div id="setupCountBlock" class="space-y-2.5">
+
+        <div id="setupCountBlock" class="space-y-2.5">
           <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             3. Nombre de questions
           </div>
@@ -297,6 +298,7 @@
             </button>
           </div>
         </div>
+
         <div class="pt-2 flex items-center justify-end gap-3">
           <button id="launchConfiguredQuizBtn" type="button"
             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm font-extrabold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-md shadow-indigo-500/20 transition-all">
@@ -567,6 +569,7 @@
         baseCards: [],
         selectedCategory: 'ALL',
         mode: 'mix',
+        questionCount: 20,
       },
       quiz: {
         active: false,
@@ -1021,15 +1024,14 @@
     }
 
     function checkUserAnswer(userInput, card) {
-  const normalizedInput = normalizeText(userInput);
-  if (!normalizedInput) return false;
+      const normalizedInput = normalizeText(userInput);
+      if (!normalizedInput) return false;
 
-  const accepted = buildAcceptedAnswers(card);
-  const fullTarget = normalizeText(card && card.Reponse ? card.Reponse : '');
+      const accepted = buildAcceptedAnswers(card);
+      const fullTarget = normalizeText(card && card.Reponse ? card.Reponse : '');
 
-  return accepted.includes(normalizedInput) || (fullTarget && normalizedInput === fullTarget);
-}
-    
+      return accepted.includes(normalizedInput) || (fullTarget && normalizedInput === fullTarget);
+    }
 
     function switchView(viewName) {
       document.getElementById('dashboardView').classList.toggle('hidden', viewName !== 'dashboard');
@@ -1055,8 +1057,6 @@
         mode: state.quizMode || 'mix',
         questionCount: 20,
       };
-    
-      
 
       document.getElementById('setupTitle').textContent = title;
       document.getElementById('setupDescription').textContent =
@@ -1083,7 +1083,8 @@
       updateSetupAvailableCount();
       switchView('setup');
     }
-function syncSetupCountUI() {
+
+    function syncSetupCountUI() {
       const selectedCount = state.setup && state.setup.questionCount ? state.setup.questionCount : 20;
       document.querySelectorAll('.setup-count-btn').forEach(btn => {
         const rawVal = btn.dataset.questionCount;
@@ -1096,7 +1097,7 @@ function syncSetupCountUI() {
         );
       });
     }
-    
+
     function syncSetupModeCardsUI() {
       const selectedMode = state.setup.mode || state.quizMode || 'mix';
       document.querySelectorAll('.setup-mode-card').forEach(btn => {
@@ -1107,7 +1108,7 @@ function syncSetupCountUI() {
             : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-indigo-300 dark:hover:border-indigo-700'
         );
       });
-    
+    }
 
     function getConfiguredSetupCards() {
       if (state.setup.selectedCategory === 'ALL') return state.setup.baseCards;
@@ -1134,7 +1135,7 @@ function syncSetupCountUI() {
       const errors = cardsPool.filter(c => state.progress.errors[c.id] > 0);
       const unmastered = cardsPool.filter(c => !state.progress.mastered[c.id] && !state.progress.errors[c.id]);
       const mastered = cardsPool.filter(c => state.progress.mastered[c.id]);
-const rawLimit = requestedCount ?? (state.setup && state.setup.questionCount) ?? 25;
+      const rawLimit = requestedCount ?? (state.setup && state.setup.questionCount) ?? 25;
       const limit = rawLimit === 'ALL' ? cardsPool.length : Math.min(Number(rawLimit) || 25, cardsPool.length);
       const orderedPool = [
         ...shuffleArray(errors),
@@ -1702,19 +1703,21 @@ const rawLimit = requestedCount ?? (state.setup && state.setup.questionCount) ??
           syncSetupModeCardsUI();
           syncQuizModeSelectorUI();
         });
-    
+      });
 
       document.getElementById('setupCategorySelect').addEventListener('change', (e) => {
         state.setup.selectedCategory = e.target.value;
         updateSetupAvailableCount();
       });
-document.querySelectorAll('.setup-count-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const rawVal = btn.dataset.questionCount;
-        state.setup.questionCount = rawVal === 'ALL' ? 'ALL' : Number(rawVal);
-        syncSetupCountUI();
+
+      document.querySelectorAll('.setup-count-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rawVal = btn.dataset.questionCount;
+          state.setup.questionCount = rawVal === 'ALL' ? 'ALL' : Number(rawVal);
+          syncSetupCountUI();
+        });
       });
-  
+
       document.getElementById('launchConfiguredQuizBtn').addEventListener('click', () => {
         const chosenCards = getConfiguredSetupCards();
         const catLabel = state.setup.selectedCategory !== 'ALL'
@@ -1804,7 +1807,7 @@ document.querySelectorAll('.setup-count-btn').forEach(btn => {
           }
         );
       });
-    
+    });
   </script>
 </body>
 </html>
