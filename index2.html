@@ -1690,13 +1690,19 @@
         state.setup.selectedCategory = e.target.value;
         updateSetupAvailableCount();
       });
-
+document.querySelectorAll('.setup-count-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rawVal = btn.dataset.questionCount;
+        state.setup.questionCount = rawVal === 'ALL' ? 'ALL' : Number(rawVal);
+        syncSetupCountUI();
+      });
+  
       document.getElementById('launchConfiguredQuizBtn').addEventListener('click', () => {
         const chosenCards = getConfiguredSetupCards();
         const catLabel = state.setup.selectedCategory !== 'ALL'
           ? `${state.setup.title} • ${state.setup.selectedCategory}`
           : state.setup.title;
-        startQuiz(chosenCards, catLabel, state.setup.mode);
+        startQuiz(chosenCards, catLabel, state.setup.mode, state.setup.questionCount);
       });
 
       document.getElementById('homeBtn').addEventListener('click', () => {
